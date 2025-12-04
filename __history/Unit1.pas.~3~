@@ -1,0 +1,55 @@
+unit Unit1;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.StdCtrls;
+
+type
+  TForm1 = class(TForm)
+    img1: TImage;
+    btn1: TButton;
+    procedure btn1Click(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  Form1: TForm1;
+
+implementation
+
+uses
+  FMXDelphiZXIngQRCode;
+
+{$R *.dfm}
+
+procedure TForm1.btn1Click(Sender: TObject);
+var
+  QR: TDelphiZXingQRCode;
+begin
+  QR := TDelphiZXingQRCode.Create;
+  try
+    QR.Data := 'https://example.com';
+    QR.Encoding := TQRCodeEncoding.qrUTF8BOM;   // opcional
+    QR.QuietZone := 4;                          // borda
+
+    img1.Picture.Bitmap.SetSize(QR.Rows, QR.Columns);
+    img1.Picture.Bitmap.Canvas.Brush.Color := clWhite;
+    img1.Picture.Bitmap.Canvas.FillRect(Rect(0,0,QR.Rows,QR.Columns));
+    img1.Picture.Bitmap.Canvas.Brush.Color := clBlack;
+
+    var x, y: Integer;
+    for y := 0 to QR.Columns - 1 do
+      for x := 0 to QR.Rows - 1 do
+        if QR.IsBlack[x, y] then
+          img1.Picture.Bitmap.Canvas.FillRect(Rect(x, y, x+1, y+1));
+  finally
+    QR.Free;
+  end;
+end;
+
+end.
